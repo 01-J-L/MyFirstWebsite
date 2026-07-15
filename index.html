@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interstellar Data Terminal</title>
     <style>
-        /* Color Themes via CSS Variables */
         :root {
             --primary-glow: #a78bfa;
             --accent-glow: #ec4899;
@@ -49,7 +48,6 @@
             transition: background-color 0.5s ease;
         }
 
-        /* Starfield Canvas Background */
         #starfield {
             position: absolute;
             top: 0;
@@ -60,7 +58,6 @@
             pointer-events: none;
         }
 
-        /* Scanline CRT monitor overlay effect */
         body::after {
             content: " ";
             display: block;
@@ -72,7 +69,6 @@
             pointer-events: none;
         }
 
-        /* Interactive Terminal Card */
         .terminal {
             position: relative;
             z-index: 1;
@@ -86,7 +82,6 @@
             transition: border-color 0.5s ease, box-shadow 0.5s ease;
         }
 
-        /* Dashboard Header */
         .terminal-header {
             display: flex;
             justify-content: space-between;
@@ -106,7 +101,6 @@
             gap: 10px;
         }
 
-        /* Controls: Theme & Mute */
         .control-panel {
             display: flex;
             align-items: center;
@@ -133,7 +127,6 @@
             font-size: 0.8rem;
         }
 
-        /* Filter Tabs */
         .category-tabs {
             display: flex;
             gap: 8px;
@@ -158,7 +151,6 @@
             box-shadow: 0 0 10px var(--primary-glow);
         }
 
-        /* Display Panel with Retro Cursor */
         .display-panel {
             background: rgba(10, 10, 15, 0.6);
             border: 1px solid var(--primary-glow);
@@ -198,7 +190,6 @@
             padding-top: 10px;
         }
 
-        /* Action Buttons */
         .actions-row {
             display: flex;
             gap: 10px;
@@ -237,7 +228,6 @@
             box-shadow: 0 0 12px var(--primary-glow);
         }
 
-        /* Favorite facts sliding list drawer */
         .favorites-drawer {
             margin-top: 20px;
             border-top: 1px dashed var(--primary-glow);
@@ -276,10 +266,8 @@
 </head>
 <body>
 
-    <!-- Canvas for Starfield -->
     <canvas id="starfield"></canvas>
 
-    <!-- Main Dashboard UI -->
     <div class="terminal">
         <div class="terminal-header">
             <div class="terminal-title">
@@ -295,7 +283,6 @@
             </div>
         </div>
 
-        <!-- Filter tabs -->
         <div class="category-tabs">
             <button class="tab active" onclick="setCategory('all', this)">ALL_DATA</button>
             <button class="tab" onclick="setCategory('stars', this)">STARS_GALAXIES</button>
@@ -303,7 +290,6 @@
             <button class="tab" onclick="setCategory('theory', this)">COSMIC_THEORIES</button>
         </div>
 
-        <!-- Terminal Output -->
         <div class="display-panel">
             <div>
                 <span id="terminal-output" class="fact-text">Initializing satellite telemetry feed...</span>
@@ -315,14 +301,12 @@
             </div>
         </div>
 
-        <!-- Buttons Panel -->
         <div class="actions-row">
             <button class="action-btn" onclick="nextFact()">QUERY DATASTORES 📡</button>
             <button class="action-btn bookmark-btn" onclick="toggleBookmark()">BOOKMARK FACT ⭐</button>
             <button class="action-btn bookmark-btn" onclick="toggleFavoritesDrawer()">VIEW BOOKMARKS</button>
         </div>
 
-        <!-- Saved Bookmarks Drawer -->
         <div class="favorites-drawer" id="fav-drawer">
             <div style="font-size: 0.85rem; color: var(--primary-glow); margin-bottom: 8px;">BOOKMARKED CHRONICLES:</div>
             <div id="favorites-list"></div>
@@ -330,7 +314,6 @@
     </div>
 
     <script>
-        // Space facts database
         const facts = [
             { id: "A-12", text: "The universe is completely silent because there is no air for sound waves to travel through.", category: "stars" },
             { id: "B-88", text: "One day on Venus is longer than a whole Earth year. Its rotational spin is incredibly sluggish.", category: "systems" },
@@ -347,7 +330,6 @@
         let isMuted = false;
         let bookmarks = JSON.parse(localStorage.getItem('spaceBookmarks')) || [];
 
-        // Audio synthesizer using Web Audio API (procedural retro computer sound)
         function playBeep(frequency, duration, type = "sine") {
             if (isMuted) return;
             try {
@@ -361,7 +343,6 @@
                 oscillator.type = type;
                 oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
                 
-                // Audio envelope
                 gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
                 gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
 
@@ -372,19 +353,16 @@
             }
         }
 
-        // Toggle sound status
         function toggleAudio() {
             isMuted = !isMuted;
             document.getElementById('audio-btn').innerText = isMuted ? "🔇 Sound: Off" : "🔊 Sound: On";
             if(!isMuted) playBeep(520, 0.1);
         }
 
-        // Custom typewriter script
         let typingTimeout;
         function typeWriter(text, i, fnCallback) {
             if (i < text.length) {
                 document.getElementById("terminal-output").innerHTML = text.substring(0, i + 1);
-                // Procedural sound clicks as typing progresses
                 if (i % 3 === 0) playBeep(800 + (i * 2), 0.03, 'triangle');
                 
                 typingTimeout = setTimeout(() => {
@@ -395,7 +373,6 @@
             }
         }
 
-        // Display next random fact with animations
         function nextFact() {
             clearTimeout(typingTimeout);
             playBeep(440, 0.1);
@@ -415,7 +392,6 @@
             typeWriter(chosen.text, 0);
         }
 
-        // Filter facts
         function setCategory(cat, btn) {
             currentCategory = cat;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -423,7 +399,6 @@
             nextFact();
         }
 
-        // Bookmark saving & syncing with localStorage
         function toggleBookmark() {
             if (!currentFact) return;
             playBeep(980, 0.25);
@@ -467,7 +442,6 @@
             document.getElementById("fav-drawer").classList.toggle("visible");
         }
 
-        // Theme Switcher Logic
         function changeTheme(themeName) {
             playBeep(700, 0.15);
             document.body.className = ''; 
@@ -475,7 +449,6 @@
             if (themeName === 'orange') document.body.classList.add('theme-orange');
         }
 
-        // --- Interactive HTML5 Canvas Starfield Loop ---
         const canvas = document.getElementById("starfield");
         const ctx = canvas.getContext("2d");
         let stars = [];
@@ -506,17 +479,14 @@
             ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
             
             stars.forEach(star => {
-                // Drift stars
                 star.x += star.speedX;
                 star.y += star.speedY;
 
-                // Loop borders
                 if (star.x < 0) star.x = canvas.width;
                 if (star.x > canvas.width) star.x = 0;
                 if (star.y < 0) star.y = canvas.height;
                 if (star.y > canvas.height) star.y = 0;
 
-                // React slightly to mouse coordinates if cursor is on screen
                 if (mouse.x !== null) {
                     const dx = mouse.x - star.x;
                     const dy = mouse.y - star.y;
@@ -547,12 +517,10 @@
 
         window.addEventListener('resize', resizeCanvas);
 
-        // Run setup on window load
         window.onload = () => {
             resizeCanvas();
             animateStars();
             renderBookmarks();
-            // Start Terminal Sequence
             setTimeout(() => {
                 nextFact();
             }, 800);

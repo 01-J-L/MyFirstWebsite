@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interstellar Data Terminal</title>
+    <style>
+        /* Color Themes via CSS Variables */
+        :root {
+            --primary-glow: #a78bfa;
+            --accent-glow: #ec4899;
+            --bg-color: #080413;
+            --terminal-border: rgba(167, 139, 250, 0.2);
+            --text-color: #e5e7eb;
+        }
+
+        .theme-teal {
+            --primary-glow: #2dd4bf;
+            --accent-glow: #06b6d4;
+            --bg-color: #02171a;
+            --terminal-border: rgba(45, 212, 191, 0.2);
+            --text-color: #f0fdfa;
+        }
+
+        .theme-orange {
+            --primary-glow: #fb923c;
+            --accent-glow: #ef4444;
+            --bg-color: #1c0a02;
+            --terminal-border: rgba(251, 146, 60, 0.2);
+            --text-color: #fff7ed;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Starfield Canvas Background */
+        #starfield {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Scanline CRT monitor overlay effect */
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 10;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Interactive Terminal Card */
+        .terminal {
+            position: relative;
+            z-index: 1;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--primary-glow);
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 650px;
+            box-shadow: 0 0 30px var(--terminal-border);
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        /* Dashboard Header */
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed var(--primary-glow);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .terminal-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-glow);
+            text-shadow: 0 0 8px var(--terminal-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Controls: Theme & Mute */
+        .control-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .audio-toggle {
+            background: none;
+            border: 1px solid var(--primary-glow);
+            color: var(--primary-glow);
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .theme-select {
+            background: rgba(0,0,0,0.5);
+            color: var(--primary-glow);
+            border: 1px solid var(--primary-glow);
+            padding: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* Filter Tabs */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: transparent;
+            border: 1px solid var(--primary-glow);
+            color: var(--primary-glow);
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .tab.active, .tab:hover {
+            background: var(--primary-glow);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        /* Display Panel with Retro Cursor */
+        .display-panel {
+            background: rgba(10, 10, 15, 0.6);
+            border: 1px solid var(--primary-glow);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 180px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .fact-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background-color: var(--primary-glow);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--accent-glow);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+        }
+
+        /* Action Buttons */
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--accent-glow);
+            color: var(--accent-glow);
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-glow);
+            color: var(--bg-color);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .bookmark-btn {
+            border-color: var(--primary-glow);
+            color: var(--primary-glow);
+        }
+
+        .bookmark-btn:hover {
+            background: var(--primary-glow);
+            color: var(--bg-color);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        /* Favorite facts sliding list drawer */
+        .favorites-drawer {
+            margin-top: 20px;
+            border-top: 1px dashed var(--primary-glow);
+            padding-top: 15px;
+            max-height: 120px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .favorites-drawer.visible {
+            display: block;
+        }
+
+        .fav-item {
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px;
+            border-left: 3px solid var(--accent-glow);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .remove-fav {
+            color: var(--accent-glow);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        @keyframes blink {
+            from, to { background-color: transparent }
+            50% { background-color: var(--primary-glow) }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas for Starfield -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Main Dashboard UI -->
+    <div class="terminal">
+        <div class="terminal-header">
+            <div class="terminal-title">
+                <span>[🛰️ CORE_LINK]</span>
+            </div>
+            <div class="control-panel">
+                <button class="audio-toggle" onclick="toggleAudio()" id="audio-btn">🔊 Sound: On</button>
+                <select class="theme-select" onchange="changeTheme(this.value)">
+                    <option value="default">Matrix Purple</option>
+                    <option value="teal">Andromeda Teal</option>
+                    <option value="orange">Supernova Orange</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Filter tabs -->
+        <div class="category-tabs">
+            <button class="tab active" onclick="setCategory('all', this)">ALL_DATA</button>
+            <button class="tab" onclick="setCategory('stars', this)">STARS_GALAXIES</button>
+            <button class="tab" onclick="setCategory('systems', this)">SOLAR_SYSTEMS</button>
+            <button class="tab" onclick="setCategory('theory', this)">COSMIC_THEORIES</button>
+        </div>
+
+        <!-- Terminal Output -->
+        <div class="display-panel">
+            <div>
+                <span id="terminal-output" class="fact-text">Initializing satellite telemetry feed...</span>
+                <span class="cursor"></span>
+            </div>
+            <div class="info-row">
+                <span id="data-category">SYSTEM_STATUS</span>
+                <span id="data-id">ID: 000-CORE</span>
+            </div>
+        </div>
+
+        <!-- Buttons Panel -->
+        <div class="actions-row">
+            <button class="action-btn" onclick="nextFact()">QUERY DATASTORES 📡</button>
+            <button class="action-btn bookmark-btn" onclick="toggleBookmark()">BOOKMARK FACT ⭐</button>
+            <button class="action-btn bookmark-btn" onclick="toggleFavoritesDrawer()">VIEW BOOKMARKS</button>
+        </div>
+
+        <!-- Saved Bookmarks Drawer -->
+        <div class="favorites-drawer" id="fav-drawer">
+            <div style="font-size: 0.85rem; color: var(--primary-glow); margin-bottom: 8px;">BOOKMARKED CHRONICLES:</div>
+            <div id="favorites-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // Space facts database
+        const facts = [
+            { id: "A-12", text: "The universe is completely silent because there is no air for sound waves to travel through.", category: "stars" },
+            { id: "B-88", text: "One day on Venus is longer than a whole Earth year. Its rotational spin is incredibly sluggish.", category: "systems" },
+            { id: "C-45", text: "Neutron stars spin extremely fast. Some can rotate over 700 times per second.", category: "stars" },
+            { id: "D-19", text: "The footprint impressions left on the airless Moon will stay intact for at least 100 million years.", category: "systems" },
+            { id: "E-72", text: "Due to relativistic time dilation, time passes marginally slower near a massive gravitational field like a black hole.", category: "theory" },
+            { id: "F-04", text: "Light traveling from the center of our Sun takes roughly 100,000 years to reach its surface, but only 8 minutes to reach Earth.", category: "stars" },
+            { id: "G-61", text: "Theoretical 'white holes' are mathematical solutions in general relativity that spew out matter and light, but nothing can enter them.", category: "theory" },
+            { id: "H-50", text: "Olympus Mons on Mars is the largest volcano in the Solar System; it is three times taller than Mount Everest.", category: "systems" }
+        ];
+
+        let currentCategory = 'all';
+        let currentFact = null;
+        let isMuted = false;
+        let bookmarks = JSON.parse(localStorage.getItem('spaceBookmarks')) || [];
+
+        // Audio synthesizer using Web Audio API (procedural retro computer sound)
+        function playBeep(frequency, duration, type = "sine") {
+            if (isMuted) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                
+                // Audio envelope
+                gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio not allowed yet by user interaction rules.");
+            }
+        }
+
+        // Toggle sound status
+        function toggleAudio() {
+            isMuted = !isMuted;
+            document.getElementById('audio-btn').innerText = isMuted ? "🔇 Sound: Off" : "🔊 Sound: On";
+            if(!isMuted) playBeep(520, 0.1);
+        }
+
+        // Custom typewriter script
+        let typingTimeout;
+        function typeWriter(text, i, fnCallback) {
+            if (i < text.length) {
+                document.getElementById("terminal-output").innerHTML = text.substring(0, i + 1);
+                // Procedural sound clicks as typing progresses
+                if (i % 3 === 0) playBeep(800 + (i * 2), 0.03, 'triangle');
+                
+                typingTimeout = setTimeout(() => {
+                    typeWriter(text, i + 1, fnCallback);
+                }, 20);
+            } else if (typeof fnCallback == 'function') {
+                fnCallback();
+            }
+        }
+
+        // Display next random fact with animations
+        function nextFact() {
+            clearTimeout(typingTimeout);
+            playBeep(440, 0.1);
+            setTimeout(() => playBeep(880, 0.15), 80);
+
+            const filtered = currentCategory === 'all' ? facts : facts.filter(f => f.category === currentCategory);
+            const candidateFacts = filtered.filter(f => currentFact ? f.id !== currentFact.id : true);
+            const chosen = candidateFacts.length > 0 
+                ? candidateFacts[Math.floor(Math.random() * candidateFacts.length)]
+                : filtered[0];
+
+            currentFact = chosen;
+
+            document.getElementById("data-category").innerText = chosen.category.toUpperCase();
+            document.getElementById("data-id").innerText = `ID: ${chosen.id}`;
+            
+            typeWriter(chosen.text, 0);
+        }
+
+        // Filter facts
+        function setCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            nextFact();
+        }
+
+        // Bookmark saving & syncing with localStorage
+        function toggleBookmark() {
+            if (!currentFact) return;
+            playBeep(980, 0.25);
+            
+            if (!bookmarks.some(b => b.id === currentFact.id)) {
+                bookmarks.push(currentFact);
+                localStorage.setItem('spaceBookmarks', JSON.stringify(bookmarks));
+                alert(`Data Log ${currentFact.id} logged to permanent memory.`);
+                renderBookmarks();
+            } else {
+                alert("Data stream already stored in persistent storage array.");
+            }
+        }
+
+        function removeBookmark(id) {
+            bookmarks = bookmarks.filter(b => b.id !== id);
+            localStorage.setItem('spaceBookmarks', JSON.stringify(bookmarks));
+            renderBookmarks();
+            playBeep(300, 0.15);
+        }
+
+        function renderBookmarks() {
+            const container = document.getElementById("favorites-list");
+            container.innerHTML = "";
+            if (bookmarks.length === 0) {
+                container.innerHTML = `<div style="color: #666; font-size: 0.8rem;">No entries in active memory.</div>`;
+                return;
+            }
+            bookmarks.forEach(b => {
+                container.innerHTML += `
+                    <div class="fav-item">
+                        <span>[${b.id}] ${b.text.substring(0, 45)}...</span>
+                        <button class="remove-fav" onclick="removeBookmark('${b.id}')">✕ REMOVE</button>
+                    </div>
+                `;
+            });
+        }
+
+        function toggleFavoritesDrawer() {
+            playBeep(600, 0.1);
+            document.getElementById("fav-drawer").classList.toggle("visible");
+        }
+
+        // Theme Switcher Logic
+        function changeTheme(themeName) {
+            playBeep(700, 0.15);
+            document.body.className = ''; 
+            if (themeName === 'teal') document.body.classList.add('theme-teal');
+            if (themeName === 'orange') document.body.classList.add('theme-orange');
+        }
+
+        // --- Interactive HTML5 Canvas Starfield Loop ---
+        const canvas = document.getElementById("starfield");
+        const ctx = canvas.getContext("2d");
+        let stars = [];
+        let mouse = { x: null, y: null };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const starCount = Math.floor((canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5,
+                    speedX: (Math.random() - 0.5) * 0.2,
+                    speedY: (Math.random() - 0.5) * 0.2
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+            
+            stars.forEach(star => {
+                // Drift stars
+                star.x += star.speedX;
+                star.y += star.speedY;
+
+                // Loop borders
+                if (star.x < 0) star.x = canvas.width;
+                if (star.x > canvas.width) star.x = 0;
+                if (star.y < 0) star.y = canvas.height;
+                if (star.y > canvas.height) star.y = 0;
+
+                // React slightly to mouse coordinates if cursor is on screen
+                if (mouse.x !== null) {
+                    const dx = mouse.x - star.x;
+                    const dy = mouse.y - star.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        star.x -= dx * 0.01;
+                        star.y -= dy * 0.01;
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Run setup on window load
+        window.onload = () => {
+            resizeCanvas();
+            animateStars();
+            renderBookmarks();
+            // Start Terminal Sequence
+            setTimeout(() => {
+                nextFact();
+            }, 800);
+        };
+    </script>
+</body>
+</html>

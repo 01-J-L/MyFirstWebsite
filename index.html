@@ -1,86 +1,123 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fact-O-Matic</title>
-  <meta name="description" content="Turn the crank, get a capsule, learn something weird.">
+  <title>Abot-Kamay · para sa pamilyang malayo</title>
+  <meta name="description" content="Para sa mga pamilya ng OFW: alamin kung anong oras na sa kanila, kailan pwedeng tumawag, at mag-iwan ng mensahe.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Serif+Display&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="sparkles" aria-hidden="true"><span>✦</span><span>♡</span><span>✧</span><span>♡</span><span>✦</span><span>✧</span></div>
+  <div class="airmail" aria-hidden="true"></div>
 
-  <header class="sign">
-    <p class="sign-top">♡ sweet shop ♡ since today ♡</p>
-    <h1>Fact-O-Matic</h1>
-    <p class="sign-sub">turn the heart &middot; pop the capsule &middot; learn something cute</p>
+  <header class="hero">
+    <p class="par-avion">PAR AVION · AIRMAIL · PADALA</p>
+    <h1>Abot-Kamay</h1>
+    <p class="lead">Malayo man, abot-kamay pa rin.<br>
+      <span>A little home for families with a parent working abroad.</span></p>
   </header>
 
-  <main class="shop">
-    <!-- the machine -->
-    <section class="machine-area" aria-label="Capsule machine">
-      <div class="machine" id="machine">
-        <div class="globe" id="globe">
-          <div class="capsules" id="capsules"></div>
-          <div class="shine"></div>
-        </div>
-
-        <div class="neck"></div>
-
-        <div class="body">
-          <div class="plate">
-            <span class="plate-name">sweet facts</span>
-            <span class="plate-price">free &middot; always ♡</span>
-          </div>
-
-          <button class="crank" id="crank" type="button" aria-label="Turn the crank to get a fact">
-            <span class="crank-arm"></span>
-          </button>
-
-          <div class="chute">
-            <div class="flap"></div>
-            <div class="drop" id="drop"></div>
-          </div>
-        </div>
-
-        <div class="feet"><i></i><i></i></div>
+  <main>
+    <!-- who is far away -->
+    <section class="setup letter" aria-labelledby="setupTitle">
+      <h2 id="setupTitle">Sino ang malayo?</h2>
+      <div class="fields">
+        <label>Tawag ko sa kanya
+          <input id="who" type="text" maxlength="20" value="Mama" autocomplete="off">
+        </label>
+        <label>Nasaan siya?
+          <select id="city"></select>
+        </label>
+        <label>Trabaho niya (oras doon)
+          <span class="hours">
+            <input id="workStart" type="time" value="08:00" aria-label="Simula ng trabaho">
+            <span>hanggang</span>
+            <input id="workEnd" type="time" value="17:00" aria-label="Tapos ng trabaho">
+          </span>
+        </label>
       </div>
-
-      <p class="hint">click the heart &middot; or press <kbd>space</kbd></p>
     </section>
 
-    <!-- the result -->
-    <section class="counter-top">
-      <div class="slip" id="slip" aria-live="polite">
-        <div class="slip-head">
-          <span class="slip-cat" id="slipCat">welcome</span>
-          <span class="slip-no">no. <b id="slipNo">00</b></span>
-        </div>
-        <p class="slip-fact" id="slipFact">Turn the heart to get your first capsule ♡</p>
-        <p class="slip-note" id="slipNote">Every capsule has one true fact inside.</p>
-        <button class="copy" id="copyBtn" type="button">copy this fact ♡</button>
+    <!-- clocks -->
+    <section class="clocks" aria-label="Oras ngayon">
+      <article class="postcard" id="homeCard">
+        <span class="stamp">PH</span>
+        <p class="place">Dito sa Pilipinas</p>
+        <p class="time" id="homeTime">--:--</p>
+        <p class="day" id="homeDay"></p>
+        <span class="sky" id="homeSky" aria-hidden="true"></span>
+      </article>
+
+      <div class="plane" aria-hidden="true">
+        <svg viewBox="0 0 120 40"><path d="M4 30 Q60 -10 116 22" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 6"/><path d="M104 14 l12 8 -14 4 3 -6z" fill="currentColor"/></svg>
+        <p id="diff"></p>
       </div>
 
-      <div class="card">
-        <h2>Pick a flavor ♡</h2>
-        <div class="flavors" id="flavors" role="group" aria-label="Fact categories"></div>
-      </div>
+      <article class="postcard" id="awayCard">
+        <span class="stamp" id="awayStamp">AE</span>
+        <p class="place" id="awayPlace">Kay Mama</p>
+        <p class="time" id="awayTime">--:--</p>
+        <p class="day" id="awayDay"></p>
+        <span class="sky" id="awaySky" aria-hidden="true"></span>
+      </article>
+    </section>
 
-      <div class="card">
-        <h2>Your collection <span class="count"><b id="seenCount">0</b>/<b id="totalCount">0</b></span></h2>
-        <div class="shelf" id="shelf" aria-label="Capsules collected"></div>
+    <!-- can I call now? -->
+    <section class="status" id="status" aria-live="polite">
+      <div class="postmark" id="statusMark">?</div>
+      <div>
+        <p class="status-title" id="statusTitle">Tinitingnan pa...</p>
+        <p class="status-text" id="statusText"></p>
+        <p class="best" id="bestTime"></p>
       </div>
+    </section>
+
+    <!-- message jar -->
+    <section class="letter jar-section" aria-labelledby="jarTitle">
+      <h2 id="jarTitle">Liham para kay <span class="who-name">Mama</span></h2>
+      <p class="hint">Isulat o i-record ang gusto mong sabihin. Pindutin ang mga salita sa ibaba kung mahirap mag-type.</p>
+
+      <div class="quick" id="quick" role="group" aria-label="Mabilis na mensahe"></div>
+
+      <textarea id="msg" rows="4" maxlength="500" placeholder="Hi Ma! Kumain na ako..."></textarea>
+
+      <div class="msg-actions">
+        <button class="btn ghost" id="recBtn" type="button">● Voice note</button>
+        <span class="rec-info" id="recInfo"></span>
+        <button class="btn" id="saveBtn" type="button">Ilagay sa sobre ✉</button>
+      </div>
+      <audio id="preview" controls hidden></audio>
+
+      <h3>Mga naipong liham <span class="count" id="noteCount">0</span></h3>
+      <ul class="envelopes" id="notes"></ul>
+      <p class="empty" id="empty">Wala pang liham. Ikaw ang mauna!</p>
+    </section>
+
+    <!-- homecoming -->
+    <section class="letter countdown" aria-labelledby="homeTitle">
+      <h2 id="homeTitle">Kailan ang uwi?</h2>
+      <label class="date-label">Petsa ng balik-bayan
+        <input id="homeDate" type="date">
+      </label>
+      <div class="big-count" id="bigCount">
+        <span class="num" id="days">—</span>
+        <span class="unit" id="daysLabel">pumili ng petsa</span>
+      </div>
+      <p class="sleeps" id="sleeps"></p>
     </section>
   </main>
 
-  <footer>made for <strong>#MyFirstWebsite</strong> &middot; made with lots of love ♡</footer>
+  <footer>
+    <div class="airmail small" aria-hidden="true"></div>
+    <p>Lahat ng liham at voice note ay naka-save lang sa device mo. Walang server, walang ibang makakabasa.</p>
+    <p>Para sa lahat ng anak na naghihintay ♡ · <strong>#MyFirstWebsite</strong></p>
+  </footer>
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="facts.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

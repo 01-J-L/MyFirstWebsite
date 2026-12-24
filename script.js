@@ -1,28 +1,58 @@
-// Mochi's Fact Café
-// Facts come out of a shuffled "deck" so you never get a repeat
-// until you've heard everything Mochi knows.
+// Fact-O-Matic
+// Turn the crank -> the globe shakes -> a capsule drops -> the slip opens.
+// Facts come out of a shuffled deck, so no repeats until you've seen them all.
 
 const $ = id => document.getElementById(id);
 
 const ui = {
-  bubble: $("bubble"), tag: $("tag"), fact: $("fact"), note: $("note"),
-  mochi: $("mochi"), mochiBtn: $("mochiBtn"),
-  newBtn: $("newBtn"), copyBtn: $("copyBtn"),
-  menuBtn: $("menuBtn"), menu: $("menu"),
-  seen: $("seenCount"), total: $("totalCount"), jar: $("jarFill"),
-  playBtn: $("playBtn"), prevBtn: $("prevBtn"), nextTrackBtn: $("nextTrackBtn"),
-  trackName: $("trackName"), eq: $("eq"),
-  breakBtn: $("breakBtn"), breakScreen: $("breakScreen"), closeBreak: $("closeBreak"),
-  breathCircle: $("breathCircle"), breathWord: $("breathWord"),
-  toast: $("toast"),
+  globe: $("globe"), capsules: $("capsules"), crank: $("crank"), drop: $("drop"),
+  slip: $("slip"), slipCat: $("slipCat"), slipNo: $("slipNo"),
+  slipFact: $("slipFact"), slipNote: $("slipNote"),
+  copyBtn: $("copyBtn"), flavors: $("flavors"), shelf: $("shelf"),
+  seen: $("seenCount"), total: $("totalCount"), toast: $("toast"),
 };
 
-let category = "all";
+const colorOf = cat => `var(--${cat})`;
+const CATS = [...new Set(FACTS.map(f => f.cat))];
+
+let flavor = "all";
 let deck = [];
 let current = null;
+let turns = 0;
+let busy = false;
 const seen = new Set();
 
-/* ---------- facts ---------- */
+/* ---------- the pile of capsules in the globe ---------- */
+
+// rows of [y, how many], from the bottom of the globe up
+const PILE = [[196, 4], [164, 5], [132, 5], [100, 4], [70, 2]];
+
+function fillGlobe() {
+  ui.capsules.innerHTML = "";
+  PILE.forEach(([y, n]) => {
+    const rowWidth = n * 44;
+    const start = (250 - rowWidth) / 2;
+    for (let i = 0; i < n; i++) {
+      const cap = document.createElement("span");
+      cap.className = "cap";
+      cap.style.setProperty("--c", colorOf(CATS[Math.floor(Math.random() * CATS.length)]));
+      cap.style.left = start + i * 44 + "px";
+      cap.style.top = y + "px";
+      cap.style.transform = `rotate(${Math.random() * 360}deg)`;
+      ui.capsules.appendChild(cap);
+    }
+  });
+}
+
+function jumbleGlobe() {
+  ui.capsules.querySelectorAll(".cap").forEach(cap => {
+    const dx = (Math.random() - 0.5) * 10;
+    const dy = (Math.random() - 0.5) * 8;
+    cap.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`;
+  });
+}
+
+/* ---------- deck ---------- */
 
 function shuffle(list) {
   const arr = [...list];
@@ -36,13 +66,37 @@ function shuffle(list) {
 function refillDeck() {
   const pool = FACTS
     .map((f, id) => ({ ...f, id }))
-    .filter(f => category === "all" || f.cat === category);
+    .filter(f => flavor === "all" || f.cat === flavor);
   deck = shuffle(pool);
-  // avoid the same fact twice in a row when the deck restarts
   if (current && deck.length > 1 && deck[deck.length - 1].id === current.id) {
     deck.unshift(deck.pop());
   }
 }
+
+/* ---------- a tiny mechanical "clack" ---------- */
+
+let audio;
+function clack() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime;
+    [0, 0.12, 0.24].forEach((offset, i) => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = "square";
+      osc.frequency.value = 180 - i * 30;
+      gain.gain.setValueAtTime(0.05, t + offset);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.06);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t + offset);
+      osc.stop(t + offset + 0.07);
+    });
+  } catch {
+    // no sound? no problem
+  }
+}
+
+/* ---------- turning the crank ---------- */
 
 function replay(el, cls) {
   el.classList.remove(cls);
@@ -50,61 +104,89 @@ function replay(el, cls) {
   el.classList.add(cls);
 }
 
-function nextFact() {
+function turnCrank() {
+  if (busy) return;
+  busy = true;
+  ui.crank.disabled = true;
+
   if (deck.length === 0) refillDeck();
   current = deck.pop();
-  seen.add(current.id);
 
-  ui.tag.textContent = current.cat;
-  ui.fact.textContent = current.text;
-  ui.note.textContent = current.note;
+  turns++;
+  ui.crank.style.transform = `rotate(${turns * 360}deg)`;
+  replay(ui.globe, "shake");
+  jumbleGlobe();
+  clack();
 
-  replay(ui.bubble, "pop");
-  replay(ui.mochi, "hop");
-  updateJar();
+  // capsule falls once the crank is most of the way round
+  setTimeout(() => {
+    ui.drop.style.setProperty("--c", colorOf(current.cat));
+    replay(ui.drop, "fall");
+  }, 450);
+
+  // then the slip pops open
+  setTimeout(() => {
+    openSlip(current);
+    busy = false;
+    ui.crank.disabled = false;
+    ui.crank.focus();
+  }, 900);
 }
 
-function updateJar() {
-  ui.seen.textContent = seen.size;
-  ui.total.textContent = FACTS.length;
-  ui.jar.style.width = (seen.size / FACTS.length) * 100 + "%";
-  if (seen.size === FACTS.length) toast("you collected every fact! ♡");
+function openSlip(fact) {
+  ui.slip.style.setProperty("--slip", colorOf(fact.cat));
+  ui.slipCat.textContent = fact.cat;
+  ui.slipNo.textContent = String(fact.id + 1).padStart(2, "0");
+  ui.slipFact.textContent = fact.text;
+  ui.slipNote.textContent = fact.note;
+  replay(ui.slip, "open");
+
+  if (!seen.has(fact.id)) {
+    seen.add(fact.id);
+    const slot = ui.shelf.children[fact.id];
+    slot.classList.add("got");
+    slot.style.setProperty("--c", colorOf(fact.cat));
+    slot.title = fact.text;
+    updateCount();
+    if (seen.size === FACTS.length) toast("full collection! you emptied the machine ★");
+  }
 }
 
-/* ---------- menu ---------- */
+/* ---------- flavors + shelf ---------- */
 
-function buildMenu() {
-  const cats = ["all", ...new Set(FACTS.map(f => f.cat))];
-  cats.forEach(cat => {
-    const count = cat === "all" ? FACTS.length : FACTS.filter(f => f.cat === cat).length;
+function buildFlavors() {
+  ["all", ...CATS].forEach(cat => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.innerHTML = `<span>${cat}</span><span>${count}</span>`;
-    btn.setAttribute("aria-pressed", cat === category);
+    btn.className = "flavor";
+    btn.setAttribute("aria-pressed", cat === flavor);
+    const dot = cat === "all"
+      ? "conic-gradient(var(--animals), var(--space), var(--history), var(--food), var(--science), var(--words), var(--animals))"
+      : colorOf(cat);
+    btn.innerHTML = `<span class="dot" style="--c:${dot}"></span>${cat}`;
     btn.addEventListener("click", () => {
-      category = cat;
-      ui.menu.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn));
+      flavor = cat;
+      ui.flavors.querySelectorAll(".flavor").forEach(b => b.setAttribute("aria-pressed", b === btn));
       deck = [];
-      closeMenu();
-      nextFact();
+      toast(cat === "all" ? "mixed flavors loaded" : `${cat} capsules loaded`);
     });
-    ui.menu.appendChild(btn);
+    ui.flavors.appendChild(btn);
   });
 }
 
-function openMenu() {
-  ui.menu.hidden = false;
-  ui.menuBtn.setAttribute("aria-expanded", "true");
-}
-function closeMenu() {
-  ui.menu.hidden = true;
-  ui.menuBtn.setAttribute("aria-expanded", "false");
+function buildShelf() {
+  FACTS.forEach(() => {
+    const slot = document.createElement("span");
+    slot.className = "slot";
+    ui.shelf.appendChild(slot);
+  });
+  updateCount();
 }
 
-ui.menuBtn.addEventListener("click", () => (ui.menu.hidden ? openMenu() : closeMenu()));
-document.addEventListener("click", e => {
-  if (!e.target.closest(".menu-wrap")) closeMenu();
-});
+function updateCount() {
+  ui.seen.textContent = seen.size;
+  ui.total.textContent = FACTS.length;
+}
 
 /* ---------- copy + toast ---------- */
 
@@ -113,77 +195,31 @@ function toast(msg) {
   ui.toast.textContent = msg;
   ui.toast.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ui.toast.classList.remove("show"), 2000);
+  toastTimer = setTimeout(() => ui.toast.classList.remove("show"), 1800);
 }
 
 ui.copyBtn.addEventListener("click", async () => {
-  if (!current) return;
+  if (!current) return toast("turn the crank first!");
   try {
-    await navigator.clipboard.writeText(`Mochi says: ${current.text} #MyFirstWebsite`);
-    toast("copied! go share it ♡");
+    await navigator.clipboard.writeText(`Fact-O-Matic says: ${current.text} #MyFirstWebsite`);
+    toast("copied!");
   } catch {
-    toast("couldn't copy, sorry!");
+    toast("couldn't copy, sorry");
   }
 });
 
-/* ---------- radio ---------- */
+/* ---------- go ---------- */
 
-ui.playBtn.addEventListener("click", () => {
-  const on = Radio.toggle();
-  ui.playBtn.innerHTML = on ? "&#10074;&#10074;" : "&#9654;";
-  ui.playBtn.setAttribute("aria-label", on ? "Pause music" : "Play music");
-  ui.eq.classList.toggle("on", on);
-});
-ui.nextTrackBtn.addEventListener("click", () => (ui.trackName.textContent = Radio.next()));
-ui.prevBtn.addEventListener("click", () => (ui.trackName.textContent = Radio.prev()));
-
-/* ---------- break mode ---------- */
-
-let breathTimer;
-function startBreathing() {
-  const steps = [["in", true], ["hold", true], ["out", false]];
-  let i = 0;
-  const tick = () => {
-    const [word, big] = steps[i % steps.length];
-    ui.breathWord.textContent = word;
-    ui.breathCircle.classList.toggle("big", big);
-    i++;
-  };
-  tick();
-  breathTimer = setInterval(tick, 4000);
-}
-
-function openBreak() {
-  ui.breakScreen.hidden = false;
-  ui.closeBreak.focus();
-  startBreathing();
-}
-function closeBreak() {
-  ui.breakScreen.hidden = true;
-  clearInterval(breathTimer);
-  ui.breathCircle.classList.remove("big");
-  ui.breakBtn.focus();
-}
-
-ui.breakBtn.addEventListener("click", openBreak);
-ui.closeBreak.addEventListener("click", closeBreak);
-
-/* ---------- inputs ---------- */
-
-ui.mochiBtn.addEventListener("click", nextFact);
-ui.newBtn.addEventListener("click", nextFact);
+ui.crank.addEventListener("click", turnCrank);
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    if (!ui.breakScreen.hidden) closeBreak();
-    closeMenu();
-  }
-  const typing = ["BUTTON", "INPUT", "TEXTAREA"].includes(e.target.tagName);
-  if (e.code === "Space" && !typing && ui.breakScreen.hidden) {
+  const onButton = ["BUTTON", "INPUT", "TEXTAREA"].includes(e.target.tagName) && e.target !== ui.crank;
+  if (e.code === "Space" && !onButton) {
     e.preventDefault();
-    nextFact();
+    turnCrank();
   }
 });
 
-buildMenu();
-updateJar();
+fillGlobe();
+buildFlavors();
+buildShelf();

@@ -3,50 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Fact Drawer</title>
-  <meta name="description" content="A small drawer full of true, weird, and wonderful facts.">
+  <title>Mochi's Fact Café</title>
+  <meta name="description" content="A cozy little corner of the internet where a mochi bunny tells you fun facts.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="masthead">
-    <p class="kicker">Est. 2026 &middot; Issue no. <span id="issue">1</span></p>
-    <h1>The Fact Drawer</h1>
-    <p class="tagline">Pull a card. Learn something you didn't need to know.</p>
+  <!-- floating background sprinkles -->
+  <div class="sprinkles" aria-hidden="true">
+    <span>✿</span><span>♡</span><span>✦</span><span>✿</span><span>♡</span><span>✦</span><span>✿</span><span>♡</span>
+  </div>
+
+  <header>
+    <h1>Mochi's Fact Café</h1>
+    <p class="sub">warm drinks &middot; soft music &middot; strange facts</p>
   </header>
 
-  <main>
-    <nav class="filters" aria-label="Fact categories" id="filters"></nav>
+  <main class="desk">
+    <!-- LEFT: radio -->
+    <section class="panel radio" aria-label="Lo-fi radio">
+      <div class="titlebar"><i></i><i></i><i></i><span>radio.mp3</span></div>
 
-    <article class="card" id="card" aria-live="polite">
-      <span class="stamp" id="stamp">Animals</span>
-      <p class="card-no">No. <span id="factNo">01</span></p>
-      <p class="fact" id="fact">Loading a good one&hellip;</p>
-      <p class="source" id="source"></p>
-    </article>
+      <svg class="mug-scene" viewBox="0 0 160 120" aria-hidden="true">
+        <rect x="0" y="0" width="160" height="120" rx="10" fill="#fde8ef"/>
+        <rect x="18" y="14" width="56" height="44" rx="4" fill="#fff" stroke="#5a3a48" stroke-width="2.5"/>
+        <line x1="46" y1="14" x2="46" y2="58" stroke="#5a3a48" stroke-width="2"/>
+        <line x1="18" y1="36" x2="74" y2="36" stroke="#5a3a48" stroke-width="2"/>
+        <circle cx="62" cy="24" r="5" fill="#ffd36e"/>
+        <rect x="0" y="86" width="160" height="34" fill="#e7b6c6"/>
+        <g class="steam" fill="none" stroke="#c45c84" stroke-width="2.5" stroke-linecap="round">
+          <path d="M98 50 q-5 -8 0 -16 q5 -8 0 -16"/>
+          <path d="M112 50 q-5 -8 0 -16 q5 -8 0 -16"/>
+        </g>
+        <rect x="88" y="56" width="36" height="32" rx="6" fill="#fff" stroke="#5a3a48" stroke-width="2.5"/>
+        <path d="M124 63 q12 0 12 9 q0 9 -12 9" fill="none" stroke="#5a3a48" stroke-width="2.5"/>
+        <path d="M100 70 q6 -6 12 0 q-6 8 -12 0z" fill="#f49ab5"/>
+      </svg>
 
-    <div class="actions">
-      <button class="btn primary" id="nextBtn" type="button">Pull another card</button>
-      <button class="btn" id="copyBtn" type="button">Copy</button>
-    </div>
+      <p class="track" id="trackName">strawberry rain</p>
+      <div class="eq" id="eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
 
-    <p class="hint">Tip: press <kbd>Space</kbd> for the next one.</p>
-
-    <section class="tally" aria-label="Your progress">
-      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-      <p><span id="seenCount">0</span> of <span id="totalCount">0</span> cards read</p>
+      <div class="controls">
+        <button class="mini" id="prevBtn" type="button" aria-label="Previous track">&laquo;</button>
+        <button class="mini play" id="playBtn" type="button" aria-label="Play music">&#9654;</button>
+        <button class="mini" id="nextTrackBtn" type="button" aria-label="Next track">&raquo;</button>
+      </div>
+      <p class="radio-note">music made live in your browser</p>
     </section>
+
+    <!-- CENTER: Mochi -->
+    <section class="panel stage" aria-label="Fact of the moment">
+      <div class="titlebar"><i></i><i></i><i></i><span>mochi.exe</span></div>
+
+      <div class="bubble" id="bubble" aria-live="polite">
+        <span class="tag" id="tag">hello</span>
+        <p class="fact" id="fact">hi! tap me for a fact ♡</p>
+        <p class="note" id="note"></p>
+      </div>
+
+      <button class="mochi-btn" id="mochiBtn" type="button" aria-label="Tap Mochi for another fact">
+        <svg class="mochi" id="mochi" viewBox="0 0 200 190" aria-hidden="true">
+          <!-- ears -->
+          <g class="ears">
+            <ellipse cx="68" cy="46" rx="17" ry="38" fill="#fff" stroke="#5a3a48" stroke-width="4" transform="rotate(-14 68 46)"/>
+            <ellipse cx="68" cy="50" rx="7" ry="24" fill="#f7b3c8" transform="rotate(-14 68 50)"/>
+            <ellipse cx="132" cy="46" rx="17" ry="38" fill="#fff" stroke="#5a3a48" stroke-width="4" transform="rotate(14 132 46)"/>
+            <ellipse cx="132" cy="50" rx="7" ry="24" fill="#f7b3c8" transform="rotate(14 132 50)"/>
+          </g>
+          <!-- body -->
+          <path d="M30 128 C30 78 62 64 100 64 C138 64 170 78 170 128 C170 162 140 176 100 176 C60 176 30 162 30 128Z" fill="#fff" stroke="#5a3a48" stroke-width="4"/>
+          <!-- strawberry hat -->
+          <g class="hat">
+            <path d="M84 66 C84 50 116 50 116 66 C116 76 100 84 100 84 C100 84 84 76 84 66Z" fill="#f2557a" stroke="#5a3a48" stroke-width="3.5"/>
+            <path d="M88 54 l6 4 l6 -7 l6 7 l6 -4 l-2 -6 h-20z" fill="#7cc68d" stroke="#5a3a48" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="93" cy="66" r="1.6" fill="#ffe7a1"/><circle cx="103" cy="70" r="1.6" fill="#ffe7a1"/><circle cx="108" cy="63" r="1.6" fill="#ffe7a1"/>
+          </g>
+          <!-- face -->
+          <g class="eyes">
+            <ellipse cx="74" cy="120" rx="7" ry="9" fill="#5a3a48"/>
+            <ellipse cx="126" cy="120" rx="7" ry="9" fill="#5a3a48"/>
+            <circle cx="76" cy="116" r="2.5" fill="#fff"/>
+            <circle cx="128" cy="116" r="2.5" fill="#fff"/>
+          </g>
+          <ellipse cx="58" cy="138" rx="11" ry="6" fill="#f7b3c8" opacity=".85"/>
+          <ellipse cx="142" cy="138" rx="11" ry="6" fill="#f7b3c8" opacity=".85"/>
+          <path d="M92 134 q4 5 8 0 q4 5 8 0" fill="none" stroke="#5a3a48" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- little paws -->
+          <ellipse cx="70" cy="170" rx="14" ry="8" fill="#fff" stroke="#5a3a48" stroke-width="3.5"/>
+          <ellipse cx="130" cy="170" rx="14" ry="8" fill="#fff" stroke="#5a3a48" stroke-width="3.5"/>
+        </svg>
+      </button>
+      <p class="tap-hint">tap mochi &middot; or press <kbd>space</kbd></p>
+    </section>
+
+    <!-- RIGHT: buttons -->
+    <nav class="side" aria-label="Café menu">
+      <div class="menu-wrap">
+        <button class="pill" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        <div class="menu" id="menu" hidden></div>
+      </div>
+      <button class="pill" id="newBtn" type="button">New fact</button>
+      <button class="pill" id="copyBtn" type="button">Copy fact</button>
+      <button class="pill soft" id="breakBtn" type="button">Need a break?</button>
+
+      <div class="hearts" aria-label="Facts collected">
+        <p><span id="seenCount">0</span>/<span id="totalCount">0</span> facts collected</p>
+        <div class="jar"><div class="jar-fill" id="jarFill"></div></div>
+      </div>
+    </nav>
   </main>
 
-  <footer>
-    <p>Hand-picked facts &middot; built for <strong>#MyFirstWebsite</strong></p>
-  </footer>
+  <footer>&copy; 2026 Mochi's Fact Café &middot; made for <strong>#MyFirstWebsite</strong></footer>
+
+  <!-- break mode -->
+  <div class="break" id="breakScreen" hidden>
+    <div class="break-card" role="dialog" aria-modal="true" aria-labelledby="breakTitle">
+      <h2 id="breakTitle">breathe with mochi</h2>
+      <div class="breath-circle" id="breathCircle"><span id="breathWord">in</span></div>
+      <p class="break-tip" id="breakTip">in for 4 &middot; hold for 4 &middot; out for 4</p>
+      <button class="pill" id="closeBreak" type="button">I feel better ♡</button>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status"></div>
 
   <script src="facts.js"></script>
+  <script src="music.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

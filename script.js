@@ -148,7 +148,7 @@ function openSlip(fact) {
     slot.style.setProperty("--c", colorOf(fact.cat));
     slot.title = fact.text;
     updateCount();
-    if (seen.size === FACTS.length) toast("full collection! you emptied the machine ★");
+    if (seen.size === FACTS.length) toast("full collection! you emptied the machine ♡");
   }
 }
 
@@ -199,10 +199,10 @@ function toast(msg) {
 }
 
 ui.copyBtn.addEventListener("click", async () => {
-  if (!current) return toast("turn the crank first!");
+  if (!current) return toast("turn the heart first ♡");
   try {
     await navigator.clipboard.writeText(`Fact-O-Matic says: ${current.text} #MyFirstWebsite`);
-    toast("copied!");
+    toast("copied! ♡");
   } catch {
     toast("couldn't copy, sorry");
   }

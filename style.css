@@ -1,22 +1,22 @@
 :root {
-  --wall: #fdf1dc;
-  --tile: #f6e2bf;
-  --ink: #2b2118;
-  --red: #e63b2e;
-  --red-dark: #b82a20;
-  --mint: #9fe0c9;
-  --cream: #fffaf0;
-  --chrome: #d9d4cc;
-  --display: "Bagel Fat One", "Arial Black", sans-serif;
-  --body: "Rubik", system-ui, sans-serif;
+  --wall: #ffeef5;
+  --tile: #ffdce9;
+  --ink: #5b2a4c;
+  --red: #ff7eb6;
+  --red-dark: #e85d9f;
+  --mint: #c9b6ff;
+  --cream: #fff8fb;
+  --chrome: #f3e6f7;
+  --display: "Pacifico", "Brush Script MT", cursive;
+  --body: "Quicksand", system-ui, sans-serif;
 
-  /* one colour per category */
-  --animals: #ff8a3d;
-  --space: #7b6cf6;
-  --history: #f2b632;
-  --food: #ff5d8f;
-  --science: #1fb5a3;
-  --words: #3a86ff;
+  /* one pastel colour per category */
+  --animals: #ffb38a;
+  --space: #b9a7ff;
+  --history: #ffd36e;
+  --food: #ff8fb8;
+  --science: #7fdcc8;
+  --words: #8fc4ff;
 }
 
 * { box-sizing: border-box; }
@@ -31,18 +31,18 @@ body {
   font-family: var(--body);
   color: var(--ink);
   background-color: var(--wall);
-  /* checkerboard shop floor feel */
+  /* soft polka dots + little hearts */
   background-image:
-    linear-gradient(45deg, var(--tile) 25%, transparent 25%, transparent 75%, var(--tile) 75%),
-    linear-gradient(45deg, var(--tile) 25%, transparent 25%, transparent 75%, var(--tile) 75%);
-  background-size: 48px 48px;
-  background-position: 0 0, 24px 24px;
+    radial-gradient(var(--tile) 18%, transparent 19%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 52 C20 38 26 24 34 24 C38 24 40 28 40 28 C40 28 42 24 46 24 C54 24 60 38 40 52Z' fill='%23ffc9de'/%3E%3C/svg%3E");
+  background-size: 28px 28px, 80px 80px;
+  background-position: 0 0, 14px 14px;
 }
 
 /* shop sign */
 .sign {
   text-align: center;
-  background: var(--red);
+  background: linear-gradient(135deg, var(--red), #c9a0ff);
   color: var(--cream);
   border: 4px solid var(--ink);
   border-radius: 20px;
@@ -51,14 +51,14 @@ body {
   margin-bottom: 2.25rem;
   max-width: 100%;
 }
-.sign-top { margin: 0; font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; color: var(--mint); font-weight: 700; }
+.sign-top { margin: 0; font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; color: #fff3a8; font-weight: 700; }
 h1 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(2.4rem, 8vw, 4.4rem);
-  line-height: 1;
-  margin: .35rem 0 .3rem;
-  text-shadow: 4px 4px 0 var(--ink);
+  font-size: clamp(2.3rem, 8vw, 4rem);
+  line-height: 1.25;
+  margin: .1rem 0 .2rem;
+  text-shadow: 3px 3px 0 var(--ink);
 }
 .sign-sub { margin: 0; font-size: .9rem; }
 
@@ -140,6 +140,9 @@ h1 {
   border-radius: 22px 22px 14px 14px;
   margin-top: -4px;
   box-shadow: inset -14px 0 0 var(--red-dark);
+  background-image: radial-gradient(circle at 12px 0, var(--cream) 8px, transparent 9px);
+  background-size: 24px 14px;
+  background-repeat: repeat-x;
 }
 
 .plate {
@@ -154,7 +157,7 @@ h1 {
   flex-direction: column;
   line-height: 1.1;
 }
-.plate-name { font-family: var(--display); font-size: 1.15rem; letter-spacing: .08em; }
+.plate-name { font-family: var(--display); font-size: 1.2rem; }
 .plate-price { font-size: .7rem; }
 
 /* the crank */
@@ -179,13 +182,14 @@ h1 {
   background: var(--ink);
 }
 .crank-arm::after {
-  content: "";
+  content: "\2665";
   position: absolute;
-  right: -6px; top: -6px;
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  background: var(--mint);
-  border: 4px solid var(--ink);
+  right: -8px; top: -12px;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--food);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
 }
 .crank:hover { filter: brightness(1.05); }
 .crank:disabled { cursor: wait; }
@@ -278,9 +282,9 @@ kbd {
   text-transform: uppercase;
   letter-spacing: .08em;
 }
-.slip-no { font-family: var(--display); letter-spacing: .05em; }
+.slip-no { font-weight: 700; letter-spacing: .05em; }
 .slip-fact { font-size: clamp(1.15rem, 3vw, 1.45rem); font-weight: 700; line-height: 1.35; margin: .9rem 0 .5rem; }
-.slip-note { margin: 0 0 1rem; font-size: .9rem; opacity: .75; border-top: 2px dashed rgba(43,33,24,.3); padding-top: .6rem; }
+.slip-note { margin: 0 0 1rem; font-size: .9rem; opacity: .75; border-top: 2px dashed rgba(91,42,76,.25); padding-top: .6rem; }
 
 .copy {
   font: inherit;
@@ -292,7 +296,7 @@ kbd {
   padding: .35rem .85rem;
   cursor: pointer;
 }
-.copy:hover { background: var(--mint); }
+.copy:hover { background: var(--tile); }
 
 .card {
   background: var(--cream);
@@ -303,7 +307,7 @@ kbd {
 .card h2 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   margin: 0 0 .75rem;
   display: flex;
   justify-content: space-between;
@@ -341,7 +345,7 @@ kbd {
 .slot {
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px dashed rgba(43,33,24,.35);
+  border: 2px dashed rgba(91,42,76,.3);
 }
 .slot.got {
   border: 2px solid var(--ink);
@@ -385,4 +389,24 @@ footer { margin-top: auto; padding-top: 2.5rem; font-size: .8rem; opacity: .75; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .drop { opacity: 1; }
+}
+
+/* floating sparkles */
+.sparkles span {
+  position: fixed;
+  z-index: -1;
+  color: #fff;
+  font-size: 1.3rem;
+  text-shadow: 0 0 6px #ffb6d5;
+  animation: twinkle 3s ease-in-out infinite;
+}
+.sparkles span:nth-child(1) { top: 12%; left: 8%; }
+.sparkles span:nth-child(2) { top: 30%; left: 88%; animation-delay: -1s; }
+.sparkles span:nth-child(3) { top: 70%; left: 5%; animation-delay: -2s; }
+.sparkles span:nth-child(4) { top: 85%; left: 80%; animation-delay: -.5s; }
+.sparkles span:nth-child(5) { top: 50%; left: 50%; animation-delay: -1.5s; font-size: .9rem; }
+.sparkles span:nth-child(6) { top: 6%; left: 70%; animation-delay: -2.5s; }
+@keyframes twinkle {
+  0%, 100% { opacity: .2; transform: scale(.7) rotate(0); }
+  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
 }
